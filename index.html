@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mujtaba Amin — My 2026 Archive</title>
+<meta name="description" content="An interactive archive of Mujtaba Amin's 2026 — software engineer and AI/ML specialist from Shopian, Kashmir: multi-agent and RAG work, an open-world game set in his hometown, a daily automated YouTube pipeline, open-source video tools, and the lessons in between.">
+<script>
+  /* Resolve theme before first paint: night / day / system (default) */
+  (function () {
+    var mode = "system";
+    try { mode = localStorage.getItem("mujtaba-2026-theme") || "system"; } catch (e) {}
+    if (["night", "day", "system"].indexOf(mode) === -1) mode = "system";
+    var dark = mode === "night" ||
+      (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.dataset.themeMode = mode;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  })();
+</script>
+<style>
+  :root{
+    --bg:#070b12;
+    --bg-2:#0c1220;
+    --card:#101827;
+    --card-2:#141f33;
+    --line:rgba(148,184,255,.16);
+    --text:#eef3fb;
+    --muted:#a7b4c8;
+    --faint:#72839c;
+    --amber:#ffb454;
+    --amber-2:#ff8a3d;
+    --teal:#3ddad7;
+    --violet:#9d8cff;
+    --rose:#ff7aa8;
+    --radius:18px;
+    --shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--amber);color:#1a1206}
+  a{color:var(--teal);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    min-height:92vh;
+    display:flex;align-items:center;
+    overflow:hidden;
+    background:
+      radial-gradient(1100px 520px at 85% -10%, rgba(255,138,61,.20), transparent 60%),
+      radial-gradient(900px 500px at 8% 0%, rgba(61,218,215,.14), transparent 55%),
+      linear-gradient(180deg,#0a1120 0%, #070b12 72%);
+  }
+  #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .peaks{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:min(34vh,320px);pointer-events:none}
+  .hero-inner{position:relative;z-index:2;padding:96px 0 180px}
+  .kicker{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;color:var(--amber);
+    border:1px solid rgba(255,180,84,.35);border-radius:999px;padding:7px 16px;
+    background:rgba(255,180,84,.07);
+  }
+  .kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px var(--amber)}
+  h1{
+    font-size:clamp(2.6rem,7.5vw,5rem);
+    line-height:1.04;font-weight:800;letter-spacing:-.02em;
+    margin:26px 0 18px;max-width:14ch;
+  }
+  h1 .grad{
+    background:linear-gradient(92deg,var(--amber) 0%,var(--amber-2) 45%,var(--rose) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.lede{font-size:clamp(1.05rem,2.4vw,1.3rem);color:var(--muted);max-width:56ch}
+  .hero p.lede strong{color:var(--text)}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+  .btn{
+    display:inline-block;padding:13px 26px;border-radius:999px;font-weight:700;font-size:.98rem;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{text-decoration:none;transform:translateY(-2px)}
+  .btn-primary{background:linear-gradient(92deg,var(--amber),var(--amber-2));color:#221503;box-shadow:0 12px 32px rgba(255,138,61,.35)}
+  .btn-ghost{border:1px solid var(--line);color:var(--text);background:rgba(255,255,255,.03)}
+  .scroll-hint{margin-top:54px;color:var(--faint);font-size:.85rem;letter-spacing:.18em;text-transform:uppercase}
+
+  /* ---------- Sections ---------- */
+  section{padding:84px 0}
+  .section-head{max-width:64ch;margin-bottom:40px}
+  .section-head .tag{color:var(--teal);font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
+  .section-head h2{font-size:clamp(1.8rem,4.5vw,2.6rem);letter-spacing:-.015em;margin:10px 0 12px}
+  .section-head p{color:var(--muted)}
+
+  /* ---------- Stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+  .stat{
+    background:linear-gradient(160deg,var(--card-2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;
+  }
+  .stat .num{font-size:2.1rem;font-weight:800;letter-spacing:-.02em;color:var(--amber)}
+  .stat .num.teal{color:var(--teal)} .stat .num.violet{color:var(--violet)} .stat .num.rose{color:var(--rose)}
+  .stat .label{color:var(--muted);font-size:.94rem;margin-top:4px}
+
+  /* ---------- Controls ---------- */
+  .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:28px}
+  .search{
+    flex:1 1 260px;display:flex;align-items:center;gap:10px;
+    background:var(--card);border:1px solid var(--line);border-radius:999px;padding:11px 18px;
+  }
+  .search svg{flex:none;opacity:.6}
+  .search input{
+    flex:1;background:none;border:none;outline:none;color:var(--text);font-size:1rem;font-family:inherit;
+  }
+  .search input::placeholder{color:var(--faint)}
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{
+    border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);
+    padding:9px 17px;border-radius:999px;font-size:.9rem;font-weight:600;cursor:pointer;
+    font-family:inherit;transition:all .15s ease;
+  }
+  .chip:hover{color:var(--text);border-color:rgba(148,184,255,.4)}
+  .chip.active{background:linear-gradient(92deg,var(--amber),var(--amber-2));color:#221503;border-color:transparent}
+  .count-line{color:var(--faint);font-size:.9rem;margin-bottom:20px}
+
+  /* ---------- Timeline cards ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(315px,1fr));gap:18px}
+  .card{
+    background:linear-gradient(165deg,var(--card-2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);padding:26px;
+    display:flex;flex-direction:column;gap:12px;
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+  }
+  .card:hover{transform:translateY(-4px);border-color:rgba(255,180,84,.45);box-shadow:var(--shadow)}
+  .card-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .when{font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:700}
+  .badge{
+    font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+    padding:4px 11px;border-radius:999px;white-space:nowrap;
+  }
+  .badge-games{background:rgba(255,180,84,.14);color:var(--amber)}
+  .badge-automation{background:rgba(61,218,215,.13);color:var(--teal)}
+  .badge-apps{background:rgba(157,140,255,.15);color:var(--violet)}
+  .badge-open-source{background:rgba(255,122,168,.14);color:var(--rose)}
+  .badge-experiments{background:rgba(167,180,200,.14);color:var(--muted)}
+  .badge-ai-ml{background:rgba(61,218,215,.16);color:#7ff0ec}
+  .card h3{font-size:1.22rem;letter-spacing:-.01em;line-height:1.3}
+  .card p{color:var(--muted);font-size:.97rem;flex:1}
+  .tags{display:flex;flex-wrap:wrap;gap:7px}
+  .tags span{
+    font-size:.78rem;color:var(--faint);border:1px solid var(--line);
+    padding:3px 10px;border-radius:999px;
+  }
+  .empty{
+    display:none;text-align:center;color:var(--muted);padding:56px 20px;
+    border:1px dashed var(--line);border-radius:var(--radius);
+  }
+
+  /* ---------- About / skills ---------- */
+  .about-card{
+    background:linear-gradient(160deg,var(--card-2),var(--card));
+    border:1px solid var(--line);border-radius:26px;padding:40px 38px;margin-bottom:18px;
+  }
+  .about-card p{color:var(--muted);max-width:72ch}
+  .about-card p + p{margin-top:14px}
+  .about-card p strong{color:var(--text)}
+  .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;list-style:none;margin-top:28px}
+  .roles li{background:rgba(7,11,18,.5);border:1px solid var(--line);border-radius:14px;padding:18px 20px;color:var(--muted);font-size:.95rem}
+  .roles li strong{display:block;color:var(--text);margin-bottom:3px}
+  .roles li .org{color:var(--amber);font-weight:700;font-size:.85rem;letter-spacing:.04em}
+  .skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:18px}
+  .skill-group{background:linear-gradient(165deg,var(--card-2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px}
+  .skill-group h3{font-size:1rem;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:14px}
+  .skill-group .tags span{color:var(--muted);font-size:.84rem;padding:5px 12px}
+  @media (max-width:640px){.about-card{padding:30px 22px}}
+
+  /* ---------- Lessons ---------- */
+  .lessons{background:linear-gradient(180deg,transparent,rgba(12,18,32,.85) 18%,rgba(12,18,32,.85) 82%,transparent)}
+  .lesson-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+  .lesson{
+    border-left:3px solid var(--amber);background:rgba(255,255,255,.025);
+    border-radius:0 var(--radius) var(--radius) 0;padding:24px 26px;
+  }
+  .lesson:nth-child(2){border-left-color:var(--teal)}
+  .lesson:nth-child(3){border-left-color:var(--violet)}
+  .lesson:nth-child(4){border-left-color:var(--rose)}
+  .lesson h3{font-size:1.12rem;margin-bottom:8px}
+  .lesson p{color:var(--muted);font-size:.97rem}
+
+  /* ---------- 2027 ---------- */
+  .ahead{
+    position:relative;overflow:hidden;border-radius:26px;padding:52px 44px;
+    background:
+      radial-gradient(700px 340px at 100% 0%, rgba(255,138,61,.22), transparent 60%),
+      radial-gradient(600px 320px at 0% 100%, rgba(61,218,215,.16), transparent 55%),
+      linear-gradient(150deg,#131e33,#0b1220);
+    border:1px solid var(--line);
+  }
+  .ahead h2{font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.015em;margin-bottom:14px}
+  .ahead>p{color:var(--muted);max-width:62ch;margin-bottom:30px}
+  .goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;list-style:none}
+  .goals li{
+    background:rgba(7,11,18,.55);border:1px solid var(--line);border-radius:14px;
+    padding:18px 20px;font-size:.97rem;color:var(--muted);
+  }
+  .goals li strong{display:block;color:var(--text);margin-bottom:4px}
+
+  footer{padding:52px 0 64px;border-top:1px solid var(--line);color:var(--faint);font-size:.92rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){
+    .reveal{opacity:1;transform:none;transition:none}
+    html{scroll-behavior:auto}
+  }
+  @media (max-width:640px){
+    .hero-inner{padding:72px 0 150px}
+    section{padding:60px 0}
+    .ahead{padding:38px 24px}
+    .grid{grid-template-columns:1fr}
+  }
+
+  /* ---------- Day theme ---------- */
+  html[data-theme="light"]{
+    --bg:#f4f7fc;
+    --bg-2:#eaf0f8;
+    --card:#ffffff;
+    --card-2:#eef3fa;
+    --line:rgba(31,64,115,.16);
+    --text:#152238;
+    --muted:#44576f;
+    --faint:#687c95;
+    --amber:#b96300;
+    --amber-2:#dd6414;
+    --teal:#087a76;
+    --violet:#6250c9;
+    --rose:#c93e6e;
+    --shadow:0 24px 50px rgba(31,64,115,.16);
+    color-scheme:light;
+  }
+  html[data-theme="dark"]{color-scheme:dark}
+  body,.hero,.stat,.card,.about-card,.skill-group,.lesson,.ahead,.chip,.search,.roles li,.goals li{
+    transition:background-color .35s ease,color .35s ease,border-color .35s ease;
+  }
+  html[data-theme="light"] .hero{
+    background:
+      radial-gradient(1100px 520px at 85% -10%, rgba(255,164,84,.35), transparent 60%),
+      radial-gradient(900px 500px at 8% 0%, rgba(61,218,215,.22), transparent 55%),
+      linear-gradient(180deg,#dcebf8 0%, #f4f7fc 72%);
+  }
+  html[data-theme="light"] .peaks path:nth-child(1){fill:#b9cfe6}
+  html[data-theme="light"] .peaks path:nth-child(2){fill:#e8f0f8}
+  html[data-theme="light"] .peaks path:nth-child(3){fill:#ffffff}
+  html[data-theme="light"] .btn-ghost{background:rgba(255,255,255,.55)}
+  html[data-theme="light"] .chip{background:rgba(255,255,255,.6)}
+  html[data-theme="light"] .lessons{
+    background:linear-gradient(180deg,transparent,rgba(220,232,246,.8) 18%,rgba(220,232,246,.8) 82%,transparent);
+  }
+  html[data-theme="light"] .lesson{background:rgba(255,255,255,.65)}
+  html[data-theme="light"] .roles li{background:rgba(255,255,255,.7)}
+  html[data-theme="light"] .ahead{
+    background:
+      radial-gradient(700px 340px at 100% 0%, rgba(255,164,84,.32), transparent 60%),
+      radial-gradient(600px 320px at 0% 100%, rgba(61,218,215,.2), transparent 55%),
+      linear-gradient(150deg,#e7eff9,#f7fafd);
+  }
+  html[data-theme="light"] .goals li{background:rgba(255,255,255,.72)}
+  html[data-theme="light"] .badge-ai-ml{color:#087a76}
+
+  /* ---------- Hanging theme toggle ---------- */
+  .theme-hanger{
+    position:fixed;top:0;right:26px;z-index:60;
+    display:flex;flex-direction:column;align-items:center;
+    transform-origin:top center;
+    animation:hanger-sway 7s ease-in-out infinite;
+  }
+  .theme-hanger:hover,.theme-hanger:focus-within{animation-play-state:paused}
+  @keyframes hanger-sway{
+    0%,100%{transform:rotate(1.1deg)}
+    50%{transform:rotate(-1.1deg)}
+  }
+  .theme-cord{
+    width:2px;height:38px;
+    background:linear-gradient(180deg,transparent,var(--faint));
+  }
+  .theme-cord::after{
+    content:"";display:block;width:7px;height:7px;margin:0 auto;
+    border-radius:50%;background:var(--amber);
+    box-shadow:0 0 8px rgba(255,180,84,.8);
+    transform:translateY(35px);
+  }
+  .theme-toggle{
+    margin-top:6px;
+    display:flex;flex-direction:column;gap:2px;padding:4px;
+    background:color-mix(in srgb,var(--card) 88%,transparent);
+    border:1px solid var(--line);border-radius:999px;
+    box-shadow:var(--shadow);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .theme-toggle button{
+    display:flex;align-items:center;gap:5px;
+    border:none;background:transparent;color:var(--muted);
+    font-family:inherit;font-size:.7rem;font-weight:700;letter-spacing:.03em;
+    padding:5px 10px 5px 8px;border-radius:999px;cursor:pointer;
+    transition:background .18s ease,color .18s ease,transform .18s ease;
+  }
+  .theme-toggle button svg{width:13px;height:13px;flex:none}
+  .theme-toggle button:hover{color:var(--text);transform:translateX(-1px)}
+  .theme-toggle button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .theme-toggle button.active{
+    background:linear-gradient(92deg,var(--amber),var(--amber-2));
+    color:#221503;box-shadow:0 6px 18px rgba(255,138,61,.35);
+  }
+  @media (max-width:640px){
+    .theme-hanger{right:10px}
+    .theme-cord{height:26px}
+    .theme-cord::after{transform:translateY(23px)}
+    .theme-toggle button{font-size:.66rem;padding:4px 8px 4px 7px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .theme-hanger{animation:none}
+    body,.hero,.stat,.card,.about-card,.skill-group,.lesson,.ahead,.chip,.search,.roles li,.goals li{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="theme-hanger">
+  <div class="theme-cord" aria-hidden="true"></div>
+  <div class="theme-toggle" role="group" aria-label="Theme: night, day, or system">
+    <button type="button" data-theme-choice="night" aria-pressed="false" title="Night view">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      Night
+    </button>
+    <button type="button" data-theme-choice="day" aria-pressed="false" title="Day view">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      Day
+    </button>
+    <button type="button" data-theme-choice="system" aria-pressed="false" title="Follow system view">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
+      System
+    </button>
+  </div>
+</div>
+
+<header class="hero">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <span class="kicker"><span class="dot"></span> Shopian, Jammu &amp; Kashmir · Year in review</span>
+    <h1>My 2026, <span class="grad">archived.</span></h1>
+    <p class="lede">
+      I'm <strong>Mujtaba Amin</strong> — a software engineer and AI/ML specialist from Shopian,
+      with an M.Tech in Computer Science, a decade across engineering, data and IT, and a
+      classroom I've taught in since 2018. In 2026 I took that experience public: multi-agent
+      and RAG systems by day, an open-world game set in my hometown by night, a YouTube channel
+      that publishes itself daily, and my first open-source repo. This page is the archive —
+      the professional work, the shipped projects, and the honest lows in between.
+    </p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#archive">Explore the archive</a>
+      <a class="btn btn-ghost" href="#about">About me</a>
+      <a class="btn btn-ghost" href="#ahead">Where 2027 goes →</a>
+    </div>
+    <p class="scroll-hint">Scroll ↓</p>
+  </div>
+  <svg class="peaks" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,320 L0,210 L180,90 L320,180 L480,60 L640,170 L800,80 L960,190 L1120,70 L1280,180 L1440,110 L1440,320 Z" fill="#0d1626" opacity="0.85"/>
+    <path d="M0,320 L0,260 L220,150 L400,240 L600,130 L820,245 L1020,140 L1220,250 L1440,170 L1440,320 Z" fill="#070b12"/>
+    <path d="M480,60 L520,92 L492,100 L462,88 Z M1120,70 L1158,100 L1128,108 L1100,96 Z M800,80 L834,108 L806,114 L782,102 Z" fill="#dfeaf5" opacity="0.8"/>
+  </svg>
+</header>
+
+<main>
+  <section aria-label="2026 at a glance">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="tag">At a glance</span>
+        <h2>2026 in four numbers</h2>
+        <p>No vanity metrics — just the milestones that actually changed what I can build next year.</p>
+      </div>
+      <div class="stats">
+        <div class="stat reveal"><div class="num" id="stat-moments">–</div><div class="label">moments in this archive, from first experiment to final ship</div></div>
+        <div class="stat reveal"><div class="num teal">Nov 1</div><div class="label">the day my YouTube pipeline went fully automatic — one upload, every day</div></div>
+        <div class="stat reveal"><div class="num violet">Dec 30</div><div class="label">first public GitHub repo published: my video-editing tools, open source</div></div>
+        <div class="stat reveal"><div class="num rose">1</div><div class="label">open-world game set in my hometown — hero, voice, and all: GTA Shopian</div></div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="about" aria-label="About Mujtaba Amin">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="tag">The author</span>
+        <h2>A decade of engineering, one year in public</h2>
+        <p>2026 wasn't my first year building software — it was the year I started showing the work.</p>
+      </div>
+      <div class="about-card reveal">
+        <p>
+          I'm a <strong>software engineer and AI/ML specialist</strong> (M.Tech and B.Tech in Computer
+          Science &amp; Engineering; my postgraduate focus was machine learning, advanced algorithms,
+          data mining and applied AI research). My path ran from desktop support and data analysis
+          into teaching, freelance development, and now applied AI: multi-agent systems, RAG,
+          agentic tool calling, and LLM evaluation.
+        </p>
+        <p>
+          Since 2018 I've taught computer science and IT — designing labs and curriculum, mentoring
+          students in programming and web development — while delivering freelance websites, web
+          apps, data analysis and AI/ML solutions alongside. Teaching is my unfair advantage as an
+          engineer: if I can't explain a system simply, I don't understand it yet.
+        </p>
+        <ul class="roles">
+          <li><strong>AI &amp; Programming Specialist</strong><span class="org">PangeaX · current</span><br>Scenario-based projects: multi-agent workflows, an agentic e-commerce operator, RAG retrieval tuning, support-agent stress testing, SQL fraud detection.</li>
+          <li><strong>AI Trainer — Hertz Project</strong><span class="org">Handshake AI · recent</span><br>Training and evaluating LLMs: writing and reviewing prompts, grading responses for accuracy and reasoning, RLHF data quality.</li>
+          <li><strong>Technical Instructor</strong><span class="org">Education Department · 2018–present</span><br>Teaching CS/IT, hands-on labs, curriculum design, and mentoring the next builders from my own valley.</li>
+          <li><strong>Freelance Developer &amp; Consultant</strong><span class="org">Part-time · 2018–present</span><br>Websites, web applications, data analysis and AI/ML solutions for clients, from requirements to deployment and support.</li>
+        </ul>
+      </div>
+      <div class="stats">
+        <div class="stat reveal"><div class="num">10+</div><div class="label">years of experience across engineering, data, IT and teaching</div></div>
+        <div class="stat reveal"><div class="num teal">22+</div><div class="label">projects shipped — web apps, dashboards, ML models, AI systems</div></div>
+        <div class="stat reveal"><div class="num violet">9+</div><div class="label">ML models in production, from churn prediction to RAG assistants</div></div>
+        <div class="stat reveal"><div class="num rose">2018</div><div class="label">teaching CS/IT and freelancing ever since — the classroom and the client work run in parallel</div></div>
+      </div>
+      <div class="skill-grid">
+        <div class="skill-group reveal"><h3>AI &amp; ML</h3><div class="tags"><span>Multi-agent systems</span><span>AI orchestration</span><span>Agentic tool calling</span><span>RAG</span><span>Embeddings &amp; vector search</span><span>Prompt engineering</span><span>LLM evaluation &amp; RLHF</span></div></div>
+        <div class="skill-group reveal"><h3>Python &amp; Data</h3><div class="tags"><span>Python automation &amp; APIs</span><span>scikit-learn</span><span>Pandas &amp; NumPy</span><span>SQL</span><span>Fraud / anomaly detection</span><span>Dashboards &amp; KPI reporting</span></div></div>
+        <div class="skill-group reveal"><h3>Web &amp; Systems</h3><div class="tags"><span>HTML / CSS / JavaScript</span><span>PHP &amp; MySQL</span><span>Next.js</span><span>Responsive design</span><span>Networking</span><span>Windows &amp; Active Directory</span></div></div>
+      </div>
+      <p class="count-line" style="margin-top:22px">More of the professional work lives on my <a href="https://mujtaba-amin-portfolio-ac8a34334a.vercel.app" target="_blank" rel="noopener">portfolio</a>.</p>
+    </div>
+  </section>
+
+  <section id="archive" aria-label="The archive">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="tag">The archive</span>
+        <h2>What I built, shipped &amp; tested</h2>
+        <p>Filter by category or search — professional AI work alongside the public builds, every card a real piece of 2026.</p>
+      </div>
+
+      <div class="controls">
+        <label class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search" type="search" placeholder="Search projects, tools, places…" aria-label="Search the archive">
+        </label>
+        <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+      </div>
+      <p class="count-line" id="count-line" aria-live="polite"></p>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty">
+        <p>Nothing in the archive matches that yet.</p>
+        <p>Try “game”, “Piper”, or clear the filter.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lessons" aria-label="Lessons from 2026">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="tag">Honest lows</span>
+        <h2>What 2026 taught me</h2>
+        <p>The archive would be a highlight reel without these. Each one cost me time; each one is now a rule.</p>
+      </div>
+      <div class="lesson-grid">
+        <article class="lesson reveal">
+          <h3>Automation is not an audience</h3>
+          <p>My kids' rhyme channel has published automatically every day since November 1 — and in late December, new videos were still getting only 0–2 views in their first 48 hours. Shipping daily is a system. Being watched is a different problem, and no cron job solves it.</p>
+        </article>
+        <article class="lesson reveal">
+          <h3>Tools before audience is a trap</h3>
+          <p>I assembled a beautiful toolchain — Piper TTS, faster-whisper, Auto-Editor, HyperFrames, Remotion, GSAP, FFmpeg — while small blockers sat untouched, like the phone verification standing between me and custom thumbnails. In 2027 the order flips: format and audience first, new tools last.</p>
+        </article>
+        <article class="lesson reveal">
+          <h3>Backtest the exact idea, not the dream</h3>
+          <p>Trading automation research was my hardest teacher. Every “fast profit” configuration I wanted to believe in — rapid flipping, closing on any profit, chasing a 90% win rate — fell apart the moment I backtested it honestly. Risk first, demo and testnet before real money. That rule now applies to everything I build.</p>
+        </article>
+        <article class="lesson reveal">
+          <h3>Personal beats generic</h3>
+          <p>The project people actually reacted to wasn't a generic clone of anything — it was GTA Shopian: my town, my routes, my voice, apple orchards and the Fruit Mandi, pheran and kangri. Building the thing only I would build turned out to be the whole strategy.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="ahead" aria-label="Looking ahead to 2027">
+    <div class="wrap">
+      <div class="ahead reveal">
+        <h2>2027: from building to earning</h2>
+        <p>A decade of engineering proved I can build the systems. 2026 proved they can run in public every day. 2027 is about pointing them at people — clients, students, viewers, players — and being patient enough to let consistency compound.</p>
+        <ul class="goals">
+          <li><strong>Deepen the AI work</strong>More multi-agent and RAG systems at PangeaX depth, and more LLM evaluation work — the professional core everything else builds on.</li>
+          <li><strong>First paying clients, toward $100/day</strong>Freelance AI/web work plus a video-editing service (2–3 Shorts a day), over a realistic 4–8 week ramp — experience finally priced in public.</li>
+          <li><strong>Teach louder</strong>Bring the classroom online: tutorials and build-in-public writing from a decade of engineering and eight years of teaching.</li>
+          <li><strong>Grow the channels, change the format</strong>Not more tools — better hooks, better topics, thumbnails unlocked, weekly review of what viewers actually did.</li>
+          <li><strong>Keep shipping GTA Shopian</strong>New missions, new corners of the valley, gameplay footage in every promo — the game grows with its audience.</li>
+          <li><strong>Open source + demo-first discipline</strong>More public repos after mujtaba-video-tools; trading stays on demo/testnet until numbers, not hope, say otherwise.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Built by Mujtaba Amin · Shopian, Jammu &amp; Kashmir</span>
+    <span>
+      <a href="https://mujtaba-amin-portfolio-ac8a34334a.vercel.app" target="_blank" rel="noopener">Portfolio</a>
+      · <a href="https://github.com/mujtaba31191-commits/mujtaba-video-tools" target="_blank" rel="noopener">mujtaba-video-tools on GitHub</a>
+      · <a href="https://www.youtube.com/@mujtabaamin1318" target="_blank" rel="noopener">YouTube</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+/* ============================================================
+   The archive data. Every entry is a real moment from 2026.
+   Add a new object here and the page, filters, search and
+   stats update themselves.
+   ============================================================ */
+const ARCHIVE = [
+  {
+    when: "Ongoing in 2026",
+    title: "Multi-agent & RAG systems at PangeaX",
+    category: "AI / ML",
+    body: "My current professional work: scenario-based AI engineering at PangeaX. A multi-agent mission workflow where specialized agents divide, delegate and deliver; an agentic e-commerce operator executing lookups, orders and inventory checks through tool calls; a RAG retrieval rescue tuning chunking, embeddings and ranking for grounded answers; a support agent stress-tested against adversarial conversations; and SQL fraud-signal tracing on transaction data. This is the decade of engineering, pointed at agents.",
+    tags: ["multi-agent", "RAG", "tool calling", "SQL fraud detection", "PangeaX"]
+  },
+  {
+    when: "Recent role",
+    title: "Training LLMs at Handshake AI",
+    category: "AI / ML",
+    body: "As an AI Trainer on the Hertz Project at Handshake AI, I helped train and evaluate large language models: writing and reviewing prompts, grading responses for accuracy and reasoning, and producing the high-quality RLHF data that makes AI systems more reliable. Evaluating models all day changes how you build with them — you learn exactly where they bluff.",
+    tags: ["LLM evaluation", "RLHF", "prompt engineering", "Handshake AI"]
+  },
+  {
+    when: "Sep 2026",
+    title: "Trading automation research begins",
+    category: "Experiments",
+    body: "I started studying automated trading seriously: backtesting strategies, running paper bots, and learning how easily a strategy that feels profitable falls apart under honest numbers. The research mindset — test the exact idea before believing it — ended up shaping everything else I built this year.",
+    tags: ["backtesting", "paper trading", "risk first"]
+  },
+  {
+    when: "Sep 2026",
+    title: "Content clipping experiments",
+    category: "Experiments",
+    body: "I began cutting short vertical clips from long-form creator content for Content Rewards campaigns, learning hooks, pacing and captions the practical way — one clip at a time. It taught me how much of editing is judgment, not software.",
+    tags: ["short-form video", "editing", "captions"]
+  },
+  {
+    when: "Oct 2026",
+    title: "Little Kids Rhyme Song goes live",
+    category: "Automation",
+    body: "My children's rhyme YouTube channel launched in early October. The goal from day one was systems, not one-off uploads: a repeatable pipeline that could research, script, narrate, render and publish with minimal manual steps.",
+    tags: ["YouTube", "kids content", "pipeline"]
+  },
+  {
+    when: "Nov 2026",
+    title: "The pipeline goes fully automatic",
+    category: "Automation",
+    body: "From November 1, the channel has published one video every day, fully automatically — research, script, narration, render, upload, with channel verification before and after publishing. It still runs. The views lesson came later; the engineering worked.",
+    tags: ["daily uploads", "automation", "verification"]
+  },
+  {
+    when: "Nov 2026",
+    title: "Teachers and Schools app started",
+    category: "Apps",
+    body: "I started building a full-stack web app for teachers and schools in Jammu & Kashmir — the audience I understand best. It's the slowest project in this archive and the one I most want to finish properly in 2027.",
+    tags: ["web app", "education", "J&K"]
+  },
+  {
+    when: "Dec 2026",
+    title: "Backtests kill my favourite ideas",
+    category: "Experiments",
+    body: "Rapid flipping, closing on any profit, chasing a 90% win rate — I backtested each configuration I wanted to believe in, and each one failed on the numbers. Painful, cheap education. Demo and testnet before real money became a hard rule.",
+    tags: ["backtesting", "hard lessons", "discipline"]
+  },
+  {
+    when: "Dec 27, 2026",
+    title: "GTA Shopian is born",
+    category: "Games",
+    body: "I asked for a GTA-style open-world game set in my hometown — Kashmiri graphics, culture, climate and language throughout — and named it GTA Shopian. Apple orchards, the Fruit Mandi, chinar streets, kehwa and wazwan stalls, Pir Panjal peaks. The place I live, playable in a browser.",
+    tags: ["Three.js", "open world", "Kashmir"]
+  },
+  {
+    when: "Dec 28–29, 2026",
+    title: "GTA Shopian grows a valley",
+    category: "Games",
+    body: "Compressed real routes from Shopian toward Pulwama and Kulgam and on to a Srinagar entrance, plus Aharbal Falls and the Mughal Road to Peer Ki Gali. A hero modelled on me with my own voice recordings, jobs, buyable businesses, a garage, a six-chapter story mode, police chases, snow, fog, bloom — and full touch controls.",
+    tags: ["missions", "story mode", "touch controls", "GSAP"]
+  },
+  {
+    when: "Dec 29, 2026",
+    title: "Mujtaba Run",
+    category: "Games",
+    body: "An endless runner starring me on the Shopian–Fruit Mandi road: jump, double-jump and duck past apple crates, kangris and barricades while collecting apples and coins. Small game, big grin — and proof a personal idea can ship in a day.",
+    tags: ["endless runner", "browser game"]
+  },
+  {
+    when: "Dec 29, 2026",
+    title: "Medicine Reminder app",
+    category: "Apps",
+    body: "A practical little app: dosage, alarm times and days, meal timing, Taken / Snooze / Skip alarms, history and low-stock warnings. Not glamorous — just useful, which is its own category of good software.",
+    tags: ["health", "alarms", "utility"]
+  },
+  {
+    when: "Dec 30, 2026",
+    title: "A full video-editor toolchain, assembled",
+    category: "Automation",
+    body: "One install at a time, I built the stack behind my channels: Piper TTS narration in Hindi and English, faster-whisper for English subtitles, Auto-Editor silence trimming on every render, FFmpeg, HyperFrames, Remotion and GSAP for motion. Then I wired it all into the daily pipeline.",
+    tags: ["Piper TTS", "faster-whisper", "Auto-Editor", "FFmpeg", "HyperFrames"]
+  },
+  {
+    when: "Dec 30, 2026",
+    title: "First public GitHub repo",
+    category: "Open Source",
+    body: "mujtaba-video-tools went public — the render pipeline, narration, subtitle, silence-trim and voice scripts behind my videos, with a README so someone else can actually use them. My first open-source publish, and the start of a habit I want to keep.",
+    tags: ["GitHub", "open source", "video tools"]
+  },
+  {
+    when: "Dec 30, 2026",
+    title: "@cartoon.daily.milo launches",
+    category: "Automation",
+    body: "A kawaii doodle Instagram page launched with its first nine posts forming the grid, then daily auto-posting: a new doodle and story every evening, with animated reels on Tuesdays, Thursdays and Saturdays. Another system that shows up daily so I don't have to remember to.",
+    tags: ["Instagram", "daily doodles", "reels"]
+  },
+  {
+    when: "Dec 30, 2026",
+    title: "GTA Shopian promo Short published",
+    category: "Games",
+    body: "The GTA Shopian promo went public on my personal YouTube channel — my real welcome voice, the Fruit Mandi, Mughal Road, the road to Srinagar, a police chase, all in under thirty seconds. The game stepped out of the browser tab and into the feed.",
+    tags: ["YouTube Shorts", "promo", "launch"]
+  }
+];
+
+const CATEGORIES = ["All", "AI / ML", "Games", "Automation", "Apps", "Open Source", "Experiments"];
+const grid = document.getElementById("grid");
+const chipsBox = document.getElementById("chips");
+const searchInput = document.getElementById("search");
+const countLine = document.getElementById("count-line");
+const emptyBox = document.getElementById("empty");
+let activeCategory = "All";
+
+function badgeClass(category) {
+  return "badge badge-" + category.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+}
+
+function escapeHtml(text) {
+  return text.replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function cardHtml(entry) {
+  const tags = entry.tags.map((t) => "<span>" + escapeHtml(t) + "</span>").join("");
+  return (
+    '<article class="card">' +
+      '<div class="card-top">' +
+        '<span class="when">' + escapeHtml(entry.when) + "</span>" +
+        '<span class="' + badgeClass(entry.category) + '">' + escapeHtml(entry.category) + "</span>" +
+      "</div>" +
+      "<h3>" + escapeHtml(entry.title) + "</h3>" +
+      "<p>" + escapeHtml(entry.body) + "</p>" +
+      '<div class="tags">' + tags + "</div>" +
+    "</article>"
+  );
+}
+
+function render() {
+  const query = searchInput.value.trim().toLowerCase();
+  const visible = ARCHIVE.filter((entry) => {
+    const inCategory = activeCategory === "All" || entry.category === activeCategory;
+    if (!inCategory) return false;
+    if (!query) return true;
+    const haystack = (entry.title + " " + entry.body + " " + entry.category + " " + entry.tags.join(" ")).toLowerCase();
+    return query.split(/\s+/).every((word) => haystack.includes(word));
+  });
+  grid.innerHTML = visible.map(cardHtml).join("");
+  emptyBox.style.display = visible.length ? "none" : "block";
+  countLine.textContent = "Showing " + visible.length + " of " + ARCHIVE.length + " moments" +
+    (activeCategory !== "All" ? " in " + activeCategory : "") +
+    (query ? ' matching "' + searchInput.value.trim() + '"' : "");
+}
+
+CATEGORIES.forEach((category) => {
+  const chip = document.createElement("button");
+  chip.type = "button";
+  chip.className = "chip" + (category === activeCategory ? " active" : "");
+  chip.textContent = category;
+  chip.setAttribute("aria-pressed", category === activeCategory ? "true" : "false");
+  chip.addEventListener("click", () => {
+    activeCategory = category;
+    chipsBox.querySelectorAll(".chip").forEach((c) => {
+      const isActive = c.textContent === category;
+      c.classList.toggle("active", isActive);
+      c.setAttribute("aria-pressed", isActive ? "true" : "false");
+    });
+    render();
+  });
+  chipsBox.appendChild(chip);
+});
+
+searchInput.addEventListener("input", render);
+document.getElementById("stat-moments").textContent = ARCHIVE.length;
+render();
+
+/* Scroll reveal */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("in");
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+
+/* Gentle snowfall over the hero — Shopian in December */
+(function snow() {
+  const canvas = document.getElementById("snow");
+  const ctx = canvas.getContext("2d");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let flakes = [];
+  function resize() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    const count = Math.min(140, Math.floor(canvas.width / 10));
+    flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 0.8 + Math.random() * 2.1,
+      speed: 0.35 + Math.random() * 0.9,
+      drift: Math.random() * Math.PI * 2
+    }));
+  }
+  function frame() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = document.documentElement.dataset.theme === "light"
+      ? "rgba(255,255,255,0.9)" : "rgba(238,243,251,0.75)";
+    flakes.forEach((f) => {
+      f.y += f.speed;
+      f.drift += 0.008;
+      f.x += Math.sin(f.drift) * 0.35;
+      if (f.y > canvas.height + 4) { f.y = -4; f.x = Math.random() * canvas.width; }
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    requestAnimationFrame(frame);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+  if (!reduced) frame();
+})();
+
+/* Hanging theme toggle — night / day / system, remembered across visits */
+(function themeToggle() {
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll("[data-theme-choice]");
+  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+  function apply(mode) {
+    const dark = mode === "night" || (mode === "system" && systemDark.matches);
+    root.dataset.themeMode = mode;
+    root.dataset.theme = dark ? "dark" : "light";
+    buttons.forEach((btn) => {
+      const active = btn.dataset.themeChoice === mode;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.themeChoice;
+      try { localStorage.setItem("mujtaba-2026-theme", mode); } catch (e) {}
+      apply(mode);
+    });
+  });
+
+  /* If the OS theme flips while on System, follow it live */
+  const onSystemChange = () => {
+    if (root.dataset.themeMode === "system") apply("system");
+  };
+  if (systemDark.addEventListener) systemDark.addEventListener("change", onSystemChange);
+  else if (systemDark.addListener) systemDark.addListener(onSystemChange);
+
+  apply(root.dataset.themeMode || "system");
+})();
+</script>
+</body>
+</html>
